@@ -6,8 +6,19 @@
         {
             "name": "Carlos Diaz",
             "email": "cdiaz@taoti.com"
+        },
+        {
+            "name": "Nick Dickinson Wilde",
+            "email": "nwilde@taoti.com"
+        },
+        {
+            "name": "Charles Leverington",
+            "email": "cleverington@taoti.com"
         }
     ],
+    "require": {
+        "drupal/core": "^10.3 || ^11"
+    },
     "minimum-stability": "dev",
     "license": "MIT"
 }
