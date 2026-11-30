@@ -33,7 +33,7 @@ Lorem…
 ```
 
 ### Media Image Style
-This example require media field named "field media" in node 1
+This example requires a media field (for example `field_media`).
 #### Case of use
 It could be useful in scenarios where it is necessary to use different image styles of the same field in the same display. (masonry grid)
 #### Basic Usage
@@ -49,7 +49,7 @@ https://base_url/sites/default/files/styles/thumbnail/public/2021-08/IMG_2020012
 ```
 
 ### Media Image Url
-This example require media field named "field media" in node 1
+This example requires a media field (for example `field_media`).
 ####  Basic Usage
 ```
 {{ content.field_media|media_image_url(key) }}
@@ -65,8 +65,8 @@ This example require media field named "field media" in node 1
 ```
 
 ### Media Image Attr
-This example require media field named "field media" in node 1,
-the available attributes are alt, target_id, title, width, and height
+This example requires a media field (for example `field_media`).
+The available attributes are alt, target_id, title, width, and height
 ####  Basic Usage
 ```
 {{ content.field_media|media_image_attr(attr, key) }}

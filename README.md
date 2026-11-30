@@ -127,10 +127,10 @@ See [docs/examples.md](docs/examples.md) for examples of every filter, function,
       //
       // @code
       //   {# Basic usage. #}
-      //   {% value is my_new_test_name %}
+      //   {% if value is my_new_test_name %}{% endif %}
       //
       // @endcode
-      new TwigFunction('my_new_test_name', [$this, 'myNewTestName']),
+      new TwigTest('my_new_test_name', [$this, 'myNewTestName']),
     ];    
 ```
 3. Add function with the logic to make
@@ -150,5 +150,5 @@ See [docs/examples.md](docs/examples.md) for examples of every filter, function,
 ```
 4. That's all, the new custom validation could be used from any twig template 
 ```
-{% value is my_new_test_name %} do something {% endif %}
+{% if value is my_new_test_name %} do something {% endif %}
 ```

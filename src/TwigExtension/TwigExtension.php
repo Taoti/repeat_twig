@@ -7,13 +7,15 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Twig\TwigTest;
 use Drupal\Component\Utility\Unicode;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\image\Entity\ImageStyle;
-use Drupal\media\MediaInterface;
 
 /**
  * Twig extension with some useful functions and filters.
  */
 class TwigExtension extends AbstractExtension {
+
+  use StringTranslationTrait;
 
   /**
    * {@inheritdoc}
@@ -40,7 +42,7 @@ class TwigExtension extends AbstractExtension {
       // @code
       //   {# Basic usage. #}
       //   {% if value is numeric %} do something {% endif %}
-      //      
+      //
       new TwigTest('numeric', [$this, 'isNumeric']),
 
       // - Float -
@@ -48,8 +50,8 @@ class TwigExtension extends AbstractExtension {
       // @code
       //   {# Basic usage. #}
       //   {% if value is float %} do something {% endif %}
-      //      
-      new TwigTest('float', [$this, 'isFloat']),      
+      //
+      new TwigTest('float', [$this, 'isFloat']),
     ];
   }
 
@@ -102,7 +104,7 @@ class TwigExtension extends AbstractExtension {
       //   {{ content.field_media|media_image_attr }}
       //
       // @endcode
-      new TwigFilter('media_image_attr', [$this, 'getMediaImageAttr']),      
+      new TwigFilter('media_image_attr', [$this, 'getMediaImageAttr']),
     ];
 
     return $filters;
@@ -167,7 +169,7 @@ class TwigExtension extends AbstractExtension {
     }
     elseif ($start_datetime->format($month_format) == $end_datetime->format($month_format)) {
       // Same month.
-      return t('@start_medium_format - @end_day, @end_year', [
+      return $this->t('@start_medium_format - @end_day, @end_year', [
         '@start_medium_format' => $start_datetime->format($medium_format),
         '@end_day' => $end_datetime->format($day_format),
         '@end_year' => $end_datetime->format($year_format),
@@ -175,14 +177,14 @@ class TwigExtension extends AbstractExtension {
     }
     elseif ($start_datetime->format($year_format) == $end_datetime->format($year_format)) {
       // Same year.
-      return t('@start_medium_format - @end_medium_format, @end_year', [
+      return $this->t('@start_medium_format - @end_medium_format, @end_year', [
         '@start_medium_format' => $start_datetime->format($medium_format),
         '@end_medium_format' => $end_datetime->format($medium_format),
         '@end_year' => $end_datetime->format($year_format),
       ]);
     }
     else {
-      return t('@start_full_format - @end_full_format', [
+      return $this->t('@start_full_format - @end_full_format', [
         '@start_full_format' => $start_datetime->format($full_format),
         '@end_full_format' => $end_datetime->format($full_format),
       ]);
@@ -223,14 +225,12 @@ class TwigExtension extends AbstractExtension {
   }
 
   /**
-   * It generate url with the media and image style given.
+   * Generate the URL of the media image using the given image style.
    *
    * @param array|null $element
    *   The element from view mode.
-   *
    * @param string $image_style
    *   The machine name of the image style.
-   *
    * @param int $key
    *   The index of the element in the array given.
    *
@@ -251,16 +251,15 @@ class TwigExtension extends AbstractExtension {
   }
 
   /**
-   * It generate url with the media and image style given.
+   * Get the image URL as rendered by the media view mode.
    *
    * @param array|null $element
    *   The element from view mode.
-   *
    * @param int $key
    *   The index of the element in the array given.
    *
    * @return string
-   *   The url of the image in media entity with the configuration from view mode.
+   *   The URL of the image, using the view mode configuration.
    */
   public function getMediaImageUrl($element, int $key = 0) {
     $url = '';
@@ -276,29 +275,31 @@ class TwigExtension extends AbstractExtension {
 
     return $url;
   }
-  
+
   /**
-   * It get the Alt text from media entity.
+   * Get an image field attribute from the media entity.
    *
    * @param array|null $element
    *   The element from view mode.
-   *
+   * @param string $attr
+   *   The attribute to return: alt, title, width, height, or target_id. When
+   *   empty, all values of the image field are returned.
    * @param int $key
    *   The index of the element in the array given.
    *
    * @return string|array
-   *   The alt of the image in image of the media entity.
+   *   The requested attribute, or all image field values when $attr is empty.
    */
-  public function getMediaImageAttr($element, $attr= '', $key = 0) {
+  public function getMediaImageAttr($element, $attr = '', $key = 0) {
     $image_attr = '';
     if ($media = $this->getMediaEntity($element, $key)) {
       if ($media->hasField('field_media_image')) {
         if (empty($attr)) {
-          $image_attr = $media->field_media_image->getValue();  
+          $image_attr = $media->field_media_image->getValue();
         }
         else {
           $image_attr = $media->field_media_image->{$attr};
-        }        
+        }
       }
     }
     return $image_attr;
@@ -309,7 +310,6 @@ class TwigExtension extends AbstractExtension {
    *
    * @param array|null $element
    *   The element from view mode.
-   *
    * @param int $key
    *   The index of the element in the array given.
    *
@@ -331,11 +331,10 @@ class TwigExtension extends AbstractExtension {
    *
    * @param array|null $element
    *   The element from view mode.
-   *
    * @param int $key
    *   The index of the element in the array given.
    *
-   * @return bool|MediaInterface
+   * @return \Drupal\media\MediaInterface|false
    *   The media entity.
    */
   public function getMediaEntity($element, $key = 0) {
@@ -365,7 +364,7 @@ class TwigExtension extends AbstractExtension {
   }
 
   /**
-   * It allows check if the value given is a number.
+   * It allows check if the value given is a float.
    *
    * @param mixed $value
    *   The value to check.
@@ -375,5 +374,6 @@ class TwigExtension extends AbstractExtension {
    */
   public function isFloat($value) {
     return is_float($value);
-  }    
+  }
+
 }
