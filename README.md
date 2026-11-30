@@ -1,6 +1,6 @@
 # Twig REPEAT Examples
 
-Requires Drupal 11. Use the `2.x` releases for Drupal 9 and 10.
+Requires Drupal `10.3.x` and above, including Drupal `11.x`. Use the `2.x` releases for Drupal 9 and 10.
 
 See [docs/examples.md](docs/examples.md) for examples of every filter, function, and custom validation this module provides.
 

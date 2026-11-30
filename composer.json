@@ -17,7 +17,7 @@
         }
     ],
     "require": {
-        "drupal/core": "^11"
+        "drupal/core": "^10.3 || ^11"
     },
     "minimum-stability": "dev",
     "license": "MIT"
