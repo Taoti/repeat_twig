@@ -8,18 +8,12 @@ use Twig\TwigFunction;
 use Twig\TwigTest;
 use Drupal\Component\Utility\Unicode;
 use Drupal\image\Entity\ImageStyle;
+use Drupal\media\MediaInterface;
 
 /**
  * Twig extension with some useful functions and filters.
  */
 class TwigExtension extends AbstractExtension {
-
-  /**
-   * {@inheritdoc}
-   */
-  public function getName() {
-    return 'repeat_twig.twig_extension';
-  }
 
   /**
    * {@inheritdoc}
@@ -245,13 +239,11 @@ class TwigExtension extends AbstractExtension {
    */
   public function mediaImageStyle($element, string $image_style = '', int $key = 0) {
     $url = '';
-    if ($uri = $this->getMediaImageUri($element, $key)) {
-      if ($image_style_entity = ImageStyle::load($image_style)) {
-        $path = $image_style_entity->buildUrl($uri);
-      }
+    if (($uri = $this->getMediaImageUri($element, $key)) && ($image_style_entity = ImageStyle::load($image_style))) {
+      $path = $image_style_entity->buildUrl($uri);
 
-      if ($uri = \Drupal::service('stream_wrapper_manager')->getViaUri($path)) {
-        $url = $uri->getExternalUrl();
+      if ($wrapper = \Drupal::service('stream_wrapper_manager')->getViaUri($path)) {
+        $url = $wrapper->getExternalUrl();
       }
     }
 
@@ -273,8 +265,7 @@ class TwigExtension extends AbstractExtension {
   public function getMediaImageUrl($element, int $key = 0) {
     $url = '';
     if (isset($element[$key])) {
-      $markup = \Drupal::service('renderer')->render($element[$key]);
-      $html = $markup->__toString();
+      $html = (string) \Drupal::service('renderer')->renderInIsolation($element[$key]);
       preg_match('@src="([^"]+)"@', $html, $match);
       $src = array_pop($match);
 
